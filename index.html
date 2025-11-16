@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteMe - 「好き」がお金になる次世代SNS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ページ切り替え */
+        .page {
+            display: none;
+            min-height: 100vh;
+            animation: pageIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ランディングページ */
+        .landing-hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .landing-hero::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: drift 20s linear infinite;
+        }
+
+        @keyframes drift {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 2;
+            padding: 2rem;
+        }
+
+        .logo-large {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 80px rgba(255,255,255,0.5);
+        }
+
+        .tagline {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 3rem 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #ffed4e;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .cta-button {
+            background: #fff;
+            color: #833ab4;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,255,255,0.3);
+        }
+
+        .cta-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #fff;
+        }
+
+        .cta-outline:hover {
+            background: #fff;
+            color: #833ab4;
+        }
+
+        /* メインアプリ（インスタ風） */
+        .app-header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: #000;
+            border-bottom: 1px solid #262626;
+            padding: 0.8rem 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 975px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+        }
+
+        .app-logo {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #833ab4, #fd1d1d, #fcb045);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .nav-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .wallet-info {
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .main-container {
+            max-width: 975px;
+            margin: 80px auto 0;
+            padding: 0 1rem;
+        }
+
+        .feed-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .feed {
+            padding-top: 1rem;
+        }
+
+        .post-card {
+            background: #000;
+            border: 1px solid #262626;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .post-card:hover {
+            border-color: #833ab4;
+            box-shadow: 0 0 30px rgba(131, 58, 180, 0.3);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .post-user {
+            flex: 1;
+        }
+
+        .username {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .post-time {
+            font-size: 0.8rem;
+            color: #8e8e8e;
+        }
+
+        .post-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .vote-overlay {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.8);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .vote-count {
+            color: #ffed4e;
+            font-weight: 600;
+        }
+
+        .post-actions {
+            padding: 1rem;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .action-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: none;
+            border: none;
+            color: #fff;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .vote-btn {
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .vote-btn:hover {
+            box-shadow: 0 0 20px rgba(131, 58, 180, 0.5);
+        }
+
+        .post-stats {
+            padding: 0 1rem 1rem;
+        }
+
+        .rewards-info {
+            background: linear-gradient(135deg, rgba(131,58,180,0.2), rgba(253,29,29,0.2));
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin: 0 1rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .reward-badge {
+            display: inline-block;
+            background: #ffed4e;
+            color: #000;
+            padding: 0.2rem 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        /* サイドバー */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+        }
+
+        .user-profile {
+            background: #000;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .earnings-card {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .earnings-title {
+            font-size: 0.9rem;
+            color: #8e8e8e;
+            margin-bottom: 0.5rem;
+        }
+
+        .earnings-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(45deg, #ffed4e, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ranking-card {
+            background: #000;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #262626;
+        }
+
+        .ranking-item:last-child {
+            border: none;
+        }
+
+        .rank-number {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #ffed4e;
+            min-width: 30px;
+        }
+
+        /* 詳細ページ */
+        .details-hero {
+            background: linear-gradient(135deg, #1a1a1a, #833ab4);
+            padding: 5rem 2rem 3rem;
+            text-align: center;
+        }
+
+        .details-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #262626;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: #833ab4;
+            box-shadow: 0 10px 30px rgba(131,58,180,0.3);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .how-it-works {
+            background: #000;
+            padding: 4rem 2rem;
+        }
+
+        .steps-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: slideIn 0.8s ease forwards;
+            animation-delay: calc(var(--i) * 0.2s);
+        }
+
+        @keyframes slideIn {
+            to { opacity: 1; transform: translateX(0); }
+            from { opacity: 0; transform: translateX(-30px); }
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #262626;
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            background: #833ab4;
+            border-color: #833ab4;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 768px) {
+            .logo-large { font-size: 3rem; }
+            .feed-grid { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .hero-stats { flex-direction: column; gap: 1rem; }
+        }
+
+        /* フローティングNFT */
+        .floating-nft {
+            position: fixed;
+            font-size: 2rem;
+            opacity: 0;
+            animation: floatNFT 3s ease forwards;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        @keyframes floatNFT {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(-100px) scale(1.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px) scale(1);
+            }
+        }
+
+        .upload-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: linear-gradient(135deg, #833ab4, #fd1d1d);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(131,58,180,0.5);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .upload-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* タブ切り替え */
+        .tab-nav {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid #262626;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #8e8e8e;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: #fff;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1rem;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #833ab4, #fd1d1d);
+        }
+    </style>
+</head>
+<body>
+    <!-- ランディングページ -->
+    <div id="landing" class="page active">
+        <section class="landing-hero">
+            <div class="hero-content">
+                <h1 class="logo-large">VoteMe</h1>
+                <p class="tagline">「好き」が、お金になる</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">50,000+</div>
+                        <div class="stat-label">アクティブユーザー</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">￥1,000万+</div>
+                        <div class="stat-label">総報酬額</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">10,000+</div>
+                        <div class="stat-label">NFT配布</div>
+                    </div>
+                </div>
+
+                <div>
+                    <button class="cta-button" onclick="showPage('app')">デモを体験する</button>
+                    <button class="cta-button cta-outline" onclick="showPage('details')">詳しく見る</button>
+                </div>
+
+                <p style="margin-top: 2rem; opacity: 0.8;">
+                    📸 投稿で稼ぐ × 🗳️ 投票で稼ぐ × 💎 NFT獲得
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <!-- メインアプリ（インスタ風デモ） -->
+    <div id="app" class="page">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="app-logo">VoteMe</div>
+                <div class="header-nav">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-icon">🔍</span>
+                    <span class="nav-icon">💌</span>
+                    <span class="nav-icon">❤️</span>
+                    <div class="wallet-info">💰 1,250 VOTE</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <div class="feed-grid">
+                <div class="feed">
+                    <!-- 投稿1 -->
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar">YM</div>
+                            <div class="post-user">
+                                <span class="username">@yuki_model</span>
+                                <span class="post-time">2時間前</span>
+                            </div>
+                            <button class="action-btn">⋯</button>
+                        </div>
+                        <div class="post-image">
+                            <span>📸</span>
+                            <div class="vote-overlay">
+                                <span class="vote-count">1,234 votes</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="action-btn vote-btn" onclick="voteAnimation(event)">
+                                🗳️ Vote (0.1 USDC)
+                            </button>
+                            <button class="action-btn">💬</button>
+                            <button class="action-btn">📤</button>
+                            <button class="action-btn">🔖</button>
+                        </div>
+                        <div class="rewards-info">
+                            <span class="reward-badge">+100 VOTE</span>
+                            <span>投稿ボーナス獲得済み</span>
+                        </div>
+                        <div class="post-stats">
+                            <strong>収益: ¥1,234</strong> • NFT当選者3名
+                        </div>
+                    </div>
+
+                    <!-- 投稿2 -->
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar" style="background: linear-gradient(135deg, #fd1d1d, #fcb045)">AI</div>
+                            <div class="post-user">
+                                <span class="username">@aiko_photo</span>
+                                <span class="post-time">5時間前</span>
+                            </div>
+                            <button class="action-btn">⋯</button>
+                        </div>
+                        <div class="post-image" style="background: linear-gradient(135deg, #2a2a2a, #3a3a3a)">
+                            <span>🌸</span>
+                            <div class="vote-overlay">
+                                <span class="vote-count">892 votes</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="action-btn vote-btn" onclick="voteAnimation(event)">
+                                🗳️ Vote (0.1 USDC)
+                            </button>
+                            <button class="action-btn">💬</button>
+                            <button class="action-btn">📤</button>
+                            <button class="action-btn">🔖</button>
+                        </div>
+                        <div class="rewards-info">
+                            <span class="reward-badge">レアNFT</span>
+                            <span>抽選中...</span>
+                        </div>
+                        <div class="post-stats">
+                            <strong>収益: ¥892</strong> • 上位10%
+                        </div>
+                    </div>
+
+                    <!-- 投稿3 -->
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="avatar" style="background: linear-gradient(135deg, #fcb045, #833ab4)">RK</div>
+                            <div class="post-user">
+                                <span class="username">@riku_style</span>
+                                <span class="post-time">8時間前</span>
+                            </div>
+                            <button class="action-btn">⋯</button>
+                        </div>
+                        <div class="post-image" style="background: linear-gradient(135deg, #3a3a3a, #4a4a4a)">
+                            <span>✨</span>
+                            <div class="vote-overlay">
+                                <span class="vote-count">567 votes</span>
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="action-btn vote-btn" onclick="voteAnimation(event)">
+                                🗳️ Vote (0.1 USDC)
+                            </button>
+                            <button class="action-btn">💬</button>
+                            <button class="action-btn">📤</button>
+                            <button class="action-btn">🔖</button>
+                        </div>
+                        <div class="rewards-info">
+                            <span class="reward-badge">+100 VOTE</span>
+                            <span>新規投稿ボーナス</span>
+                        </div>
+                        <div class="post-stats">
+                            <strong>収益: ¥567</strong> • トレンド入り
+                        </div>
+                    </div>
+                </div>
+
+                <!-- サイドバー -->
+                <aside class="sidebar">
+                    <div class="user-profile">
+                        <div class="profile-avatar">👤</div>
+                        <h3>あなたのアカウント</h3>
+                        <p style="color: #8e8e8e; margin: 0.5rem 0;">@your_account</p>
+                    </div>
+
+                    <div class="earnings-card">
+                        <div class="earnings-title">今日の収益</div>
+                        <div class="earnings-amount">¥2,450</div>
+                    </div>
+
+                    <div class="earnings-card">
+                        <div class="earnings-title">保有NFT</div>
+                        <div class="earnings-amount">12</div>
+                    </div>
+
+                    <div class="ranking-card">
+                        <h3 style="margin-bottom: 1rem;">🏆 トップ投稿者</h3>
+                        <div class="ranking-item">
+                            <span class="rank-number">1</span>
+                            <div class="avatar" style="width: 30px; height: 30px; font-size: 0.8rem;">MK</div>
+                            <span>@mika_art</span>
+                        </div>
+                        <div class="ranking-item">
+                            <span class="rank-number">2</span>
+                            <div class="avatar" style="width: 30px; height: 30px; font-size: 0.8rem;">TH</div>
+                            <span>@takumi_photo</span>
+                        </div>
+                        <div class="ranking-item">
+                            <span class="rank-number">3</span>
+                            <div class="avatar" style="width: 30px; height: 30px; font-size: 0.8rem;">SN</div>
+                            <span>@sana_style</span>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+
+        <div class="upload-btn" onclick="alert('📸 写真をアップロード画面を開きます')">
+            +
+        </div>
+
+        <button class="back-btn" onclick="showPage('landing')">← 戻る</button>
+    </div>
+
+    <!-- 詳細ページ -->
+    <div id="details" class="page">
+        <section class="details-hero">
+            <h1 style="font-size: 3rem; margin-bottom: 1rem;">VoteMeの仕組み</h1>
+            <p style="font-size: 1.2rem; opacity: 0.9;">写真を投稿して稼ぐ、投票して稼ぐ、全く新しいSNSエコシステム</p>
+        </section>
+
+        <div class="details-container">
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab(this, 'features')">特徴</button>
+                <button class="tab-btn" onclick="switchTab(this, 'earnings')">収益モデル</button>
+                <button class="tab-btn" onclick="switchTab(this, 'safety')">安全性</button>
+            </div>
+
+            <div id="features" class="tab-content">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📸</div>
+                        <h3>投稿ボーナス</h3>
+                        <p>写真を投稿するだけで即座に100 VOTEトークンを獲得。投票が集まればさらに収益アップ！</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🗳️</div>
+                        <h3>投票リワード</h3>
+                        <p>1票0.1 USDCで投票。投票するたびにポイント獲得＆NFT抽選のチャンス！</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💎</div>
+                        <h3>NFTマーケット</h3>
+                        <p>レアNFTを獲得して売買可能。限定アイテムは高額取引のチャンス！</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🚀</div>
+                        <h3>初心者にやさしい</h3>
+                        <p>Web3の知識不要。メール登録だけで始められる簡単スタート！</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">💳</div>
+                        <h3>カード決済対応</h3>
+                        <p>仮想通貨を持っていなくてもクレジットカードで直接投票可能！</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏆</div>
+                        <h3>ランキング報酬</h3>
+                        <p>上位ランカーには特別ボーナス＆限定NFT配布！</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="earnings" class="tab-content" style="display: none;">
+                <h2 style="text-align: center; margin: 2rem 0;">収益シミュレーション</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h3>🌱 初心者（月5投稿）</h3>
+                        <p>投稿ボーナス: 500 VOTE</p>
+                        <p>投票収益: ¥2,000〜5,000</p>
+                        <p style="color: #ffed4e; margin-top: 1rem;">月収: ¥2,500〜5,500</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>⭐ 中級者（月15投稿）</h3>
+                        <p>投稿ボーナス: 1,500 VOTE</p>
+                        <p>投票収益: ¥10,000〜30,000</p>
+                        <p style="color: #ffed4e; margin-top: 1rem;">月収: ¥11,500〜31,500</p>
+                    </div>
+                    <div class="feature-card">
+                        <h3>🔥 上級者（月30投稿）</h3>
+                        <p>投稿ボーナス: 3,000 VOTE</p>
+                        <p>投票収益: ¥50,000〜100,000</p>
+                        <p style="color: #ffed4e; margin-top: 1rem;">月収: ¥53,000〜103,000</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="safety" class="tab-content" style="display: none;">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>セキュアウォレット</h3>
+                        <p>軍事レベルの暗号化技術で資産を保護</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">✅</div>
+                        <h3>本人確認システム</h3>
+                        <p>KYC認証で不正アカウントを排除</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👮</div>
+                        <h3>24時間監視体制</h3>
+                        <p>不適切コンテンツを即座に削除</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="how-it-works">
+            <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 3rem;">
+                始め方は簡単3ステップ
+            </h2>
+            <div class="steps-container">
+                <div class="step-item" style="--i: 1">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h3>メールで登録（30秒）</h3>
+                        <p style="color: #8e8e8e;">面倒な本人確認は後回しでOK。メールアドレスだけですぐにスタート！</p>
+                    </div>
+                </div>
+                <div class="step-item" style="--i: 2">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h3>写真を投稿してボーナスGET</h3>
+                        <p style="color: #8e8e8e;">最初の1枚をアップロードするだけで100 VOTEトークンを即座に獲得！</p>
+                    </div>
+                </div>
+                <div class="step-item" style="--i: 3">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h3>投票して追加報酬を稼ぐ</h3>
+                        <p style="color: #8e8e8e;">お気に入りの写真に投票してポイント＆NFTをゲット！</p>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 3rem;">
+                <button class="cta-button" onclick="showPage('app')">デモを見る</button>
+                <button class="cta-button cta-outline" onclick="alert('実際のサービスはまもなくリリース！')">
+                    今すぐ始める
+                </button>
+            </div>
+        </section>
+
+        <button class="back-btn" onclick="showPage('landing')">← 戻る</button>
+    </div>
+
+    <script>
+        // ページ切り替え
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 投票アニメーション
+        function voteAnimation(event) {
+            const btn = event.currentTarget;
+            const postCard = btn.closest('.post-card');
+            const voteCount = postCard.querySelector('.vote-count');
+            
+            // NFT獲得アニメーション
+            const nft = document.createElement('div');
+            nft.className = 'floating-nft';
+            nft.textContent = '💎';
+            nft.style.left = event.pageX + 'px';
+            nft.style.top = event.pageY + 'px';
+            document.body.appendChild(nft);
+            
+            setTimeout(() => nft.remove(), 3000);
+            
+            // 投票数更新
+            const currentVotes = parseInt(voteCount.textContent);
+            voteCount.textContent = (currentVotes + 1) + ' votes';
+            
+            // ボタンアニメーション
+            btn.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                btn.style.transform = 'scale(1)';
+            }, 200);
+            
+            // アラート
+            setTimeout(() => {
+                if(Math.random() > 0.5) {
+                    alert('🎉 おめでとう！レアNFTが当たりました！');
+                } else {
+                    alert('✅ 投票完了！+1ポイント獲得しました');
+                }
+            }, 500);
+        }
+
+        // タブ切り替え
+        function switchTab(btn, contentId) {
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(contentId).style.display = 'block';
+        }
+
+        // ランダムな投稿を追加（デモ用）
+        setInterval(() => {
+            const emojis = ['🌟', '🎨', '🌺', '🎭', '🌈', '🎪', '🎯', '🎨'];
+            const posts = document.querySelectorAll('.post-image span');
+            posts.forEach((post, index) => {
+                if(Math.random() > 0.7) {
+                    post.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                }
+            });
+        }, 5000);
+
+        // スクロールアニメーション
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card').forEach(el => {
+            observer.observe(el);
+        });
+
+        // 初期アニメーション
+        document.addEventListener('DOMContentLoaded', () => {
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                const finalValue = stat.textContent;
+                stat.textContent = '0';
+                setTimeout(() => {
+                    stat.textContent = finalValue;
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
